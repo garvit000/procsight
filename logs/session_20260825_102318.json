@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "session_id": "session_20260825_102318",
+    "experiment_name": "ISRO BAS Live Session",
+    "start_time": "2026-08-25T10:23:18.035241",
+    "end_time": "2026-08-25T10:23:18.035241",
+    "duration_seconds": 0.0,
+    "total_events": 0,
+    "valid_steps_completed": 0,
+    "sequence_violations": 0,
+    "compliance_rate_percent": 100.0,
+    "status": "COMPLETED"
+  },
+  "events": []
+}

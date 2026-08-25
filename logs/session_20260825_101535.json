@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "session_id": "session_20260825_101535",
+    "experiment_name": "ISRO BAS Experiment Session",
+    "start_time": "2026-08-25T10:15:35.076337",
+    "end_time": "2026-08-25T10:18:42.775156",
+    "duration_seconds": 187.7,
+    "total_events": 2,
+    "valid_steps_completed": 0,
+    "sequence_violations": 0,
+    "compliance_rate_percent": 100.0,
+    "status": "COMPLETED"
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "timestamp": "2026-08-25T10:15:35.076337",
+      "elapsed_seconds": 0.0,
+      "frame_index": 0,
+      "event_type": "SESSION_START",
+      "step_id": "idle",
+      "step_name": "Session Initialized",
+      "expected_step_id": null,
+      "expected_step_name": null,
+      "confidence": 1.0,
+      "status": "INFO",
+      "message": "System started in real-time monitor mode.",
+      "metadata": {}
+    },
+    {
+      "event_id": 2,
+      "timestamp": "2026-08-25T10:18:42.770512",
+      "elapsed_seconds": 187.69,
+      "frame_index": 0,
+      "event_type": "SESSION_END",
+      "step_id": "none",
+      "step_name": "Session Completed",
+      "expected_step_id": null,
+      "expected_step_name": null,
+      "confidence": 1.0,
+      "status": "INFO",
+      "message": "Experiment session closed.",
+      "metadata": {}
+    }
+  ]
+}

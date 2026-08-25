@@ -1,0 +1,63 @@
+{
+  "experiment_name": "ISRO BAS On-board Biological Sample Handling",
+  "version": "1.0",
+  "dwell_frames_threshold": 8,
+  "confidence_threshold": 0.55,
+  "allow_idle_transitions": true,
+  "steps": [
+    {
+      "id": "idle",
+      "name": "Resting / Idle",
+      "description": "Operator at rest or preparing work area",
+      "expected_order": 0,
+      "is_transitional": true,
+      "alert_text": ""
+    },
+    {
+      "id": "pick_sample_vial",
+      "name": "Step 1: Pick Sample Vial",
+      "description": "Retrieve sample vial from cold storage rack",
+      "expected_order": 1,
+      "is_transitional": false,
+      "alert_text": "Sample vial retrieved"
+    },
+    {
+      "id": "pipette_reagent",
+      "name": "Step 2: Pipette Reagent",
+      "description": "Aspirate and dispense chemical reagent into vial",
+      "expected_order": 2,
+      "is_transitional": false,
+      "alert_text": "Reagent pipetting completed"
+    },
+    {
+      "id": "vortex_mix",
+      "name": "Step 3: Vortex Mix",
+      "description": "Agitate vial on vortex mixer for homogenization",
+      "expected_order": 3,
+      "is_transitional": false,
+      "alert_text": "Vortex mixing completed"
+    },
+    {
+      "id": "insert_centrifuge",
+      "name": "Step 4: Insert in Centrifuge",
+      "description": "Place balanced vial into centrifuge rotor slot",
+      "expected_order": 4,
+      "is_transitional": false,
+      "alert_text": "Inserted into centrifuge"
+    },
+    {
+      "id": "secure_latch",
+      "name": "Step 5: Secure Safety Latch",
+      "description": "Close and lock centrifuge safety lid latch",
+      "expected_order": 5,
+      "is_transitional": false,
+      "alert_text": "Safety latch locked. Experiment sequence finished."
+    }
+  ],
+  "violation_messages": {
+    "step_skipped": "Warning! Step {skipped_step} was skipped. Please complete it before continuing.",
+    "out_of_order": "Alert! Step {detected_step} was performed out of sequence. Expected step is {expected_step}.",
+    "repetition": "Notice: Step {detected_step} was already completed.",
+    "unknown_action": "Unrecognized motion detected. Please verify procedure."
+  }
+}
