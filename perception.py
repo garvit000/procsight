@@ -179,28 +179,66 @@ class LandmarkExtractor:
         return np.array(vec, dtype=np.float32), True
 
     def _compute_summary(self, results, center, scale) -> Dict[str, float]:
-        """Compute helpful geometric metrics for heuristic fallbacks and telemetry."""
+        """Compute robust geometric metrics for motion kinematics and heuristics."""
         metrics = {
-            "hand_distance": 0.0,
+            "hand_distance": 1.0,
             "left_wrist_height": 0.0,
             "right_wrist_height": 0.0,
-            "hands_active": 0.0,
+            "max_hand_elevation": 0.0,
+            "hands_active": 0,
+            "hand_spread": 0.0,
         }
-        if results.pose_landmarks and results.pose_landmarks.landmark:
-            l_wrist = results.pose_landmarks.landmark[15]
-            r_wrist = results.pose_landmarks.landmark[16]
-            metrics["left_wrist_height"] = round(center[1] - l_wrist.y, 3)
-            metrics["right_wrist_height"] = round(center[1] - r_wrist.y, 3)
-            metrics["hand_distance"] = round(
-                np.sqrt((l_wrist.x - r_wrist.x) ** 2 + (l_wrist.y - r_wrist.y) ** 2), 3
-            )
 
-        active = 0
-        if results.left_hand_landmarks:
-            active += 1
-        if results.right_hand_landmarks:
-            active += 1
-        metrics["hands_active"] = active
+        # Track hand presence
+        lh = results.left_hand_landmarks
+        rh = results.right_hand_landmarks
+
+        active_count = 0
+        lh_wrist_pos = None
+        rh_wrist_pos = None
+
+        if lh and lh.landmark:
+            active_count += 1
+            w = lh.landmark[0]
+            lh_wrist_pos = (w.x, w.y, w.z)
+            # Elevation relative to shoulder center (positive = above shoulders)
+            metrics["left_wrist_height"] = round(center[1] - w.y, 3)
+
+        if rh and rh.landmark:
+            active_count += 1
+            w = rh.landmark[0]
+            rh_wrist_pos = (w.x, w.y, w.z)
+            metrics["right_wrist_height"] = round(center[1] - w.y, 3)
+
+        # Fallback to pose wrist landmarks if hand-specific detector missed
+        if results.pose_landmarks and results.pose_landmarks.landmark:
+            pl = results.pose_landmarks.landmark
+            if lh_wrist_pos is None and len(pl) > 15:
+                l_w = pl[15]
+                if l_w.visibility > 0.4:
+                    active_count += 1
+                    lh_wrist_pos = (l_w.x, l_w.y, l_w.z)
+                    metrics["left_wrist_height"] = round(center[1] - l_w.y, 3)
+            if rh_wrist_pos is None and len(pl) > 16:
+                r_w = pl[16]
+                if r_w.visibility > 0.4:
+                    active_count += 1
+                    rh_wrist_pos = (r_w.x, r_w.y, r_w.z)
+                    metrics["right_wrist_height"] = round(center[1] - r_w.y, 3)
+
+        metrics["hands_active"] = active_count
+        metrics["max_hand_elevation"] = max(metrics["left_wrist_height"], metrics["right_wrist_height"])
+
+        # Calculate distance between hands if both detected
+        if lh_wrist_pos and rh_wrist_pos:
+            dist = np.sqrt(
+                (lh_wrist_pos[0] - rh_wrist_pos[0]) ** 2 +
+                (lh_wrist_pos[1] - rh_wrist_pos[1]) ** 2
+            )
+            metrics["hand_distance"] = round(float(dist), 3)
+        elif active_count == 1:
+            metrics["hand_distance"] = 0.5  # Single hand active
+
         return metrics
 
     def draw_hud_overlay(self, frame_bgr: np.ndarray, result: LandmarkResult) -> np.ndarray:

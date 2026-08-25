@@ -121,19 +121,19 @@ class StepClassifier:
         self.buffer.append(landmark_vector)
 
     def predict(
-        self, summary_metrics: Optional[Dict[str, float]] = None
+        self, summary_metrics: Optional[Dict[str, float]] = None, force_heuristic: bool = False
     ) -> Tuple[str, float, Dict[str, float]]:
         """
         Predict the active step from the current window buffer.
-        Returns: (predicted_step_id, confidence_score, probabilities_dict)
+        Supports ML inference, heuristic kinematics, and hybrid fallback.
         """
-        if len(self.buffer) < 5:
-            # Not enough frames yet
+        if len(self.buffer) < 3:
             return "idle", 1.0, {"idle": 1.0}
 
         window_arr = np.array(list(self.buffer))
 
-        if self.is_trained and self.model is not None:
+        # Check if trained ML model should be used
+        if not force_heuristic and self.is_trained and self.model is not None:
             try:
                 features = self.extract_temporal_features(window_arr).reshape(1, -1)
                 probabilities = self.model.predict_proba(features)[0]
@@ -146,64 +146,74 @@ class StepClassifier:
                     for cls_name, p in zip(self.classes, probabilities)
                 }
 
-                if best_conf < self.confidence_threshold:
-                    return "idle", round(best_conf, 3), proba_dict
-
-                return best_class, round(best_conf, 3), proba_dict
+                # If ML confidence is solid, return ML prediction
+                if best_conf >= self.confidence_threshold:
+                    return best_class, round(best_conf, 3), proba_dict
             except Exception as e:
-                print(f"[Classifier Prediction Error] {e}")
+                print(f"[Classifier ML Error] {e}")
 
-        # Fallback to Heuristic Mode based on landmark summary kinematics
+        # High-precision Adaptive Kinematic Heuristic
         return self._heuristic_predict(window_arr, summary_metrics)
 
     def _heuristic_predict(
         self, window_arr: np.ndarray, summary: Optional[Dict[str, float]] = None
     ) -> Tuple[str, float, Dict[str, float]]:
         """
-        Rule-based motion heuristic for zero-shot testing before model training.
-        Uses hand height, velocity, and dual-hand proximity.
+        Robust real-time kinematic analyzer based on body-relative hand coordinates & velocity.
         """
         summary = summary or {}
-        hands_active = summary.get("hands_active", 0)
-        l_height = summary.get("left_wrist_height", 0.0)
-        r_height = summary.get("right_wrist_height", 0.0)
-        hand_dist = summary.get("hand_distance", 0.5)
+        hands_active = int(summary.get("hands_active", 0))
+        l_height = float(summary.get("left_wrist_height", -0.5))
+        r_height = float(summary.get("right_wrist_height", -0.5))
+        max_elev = float(summary.get("max_hand_elevation", max(l_height, r_height)))
+        hand_dist = float(summary.get("hand_distance", 1.0))
 
-        # Compute overall motion variance in recent frames
-        motion_var = float(np.mean(np.var(window_arr, axis=0)))
+        # Compute motion energy / jitter across window
+        if len(window_arr) > 1:
+            diffs = np.diff(window_arr, axis=0)
+            motion_energy = float(np.mean(np.abs(diffs)))
+            motion_var = float(np.mean(np.var(window_arr, axis=0)))
+        else:
+            motion_energy = 0.0
+            motion_var = 0.0
 
-        # Default distribution
-        proba = {c: 0.05 for c in self.classes}
+        proba = {c: 0.02 for c in self.classes}
 
-        if hands_active == 0 and motion_var < 0.005:
-            predicted = "idle"
-            conf = 0.90
-        elif motion_var > 0.08:
-            # Rapid movement -> vortex mix
+        # 1. Vigorous Shaking / Agitation -> Vortex Mixing
+        if (motion_energy > 0.035 or motion_var > 0.025) and hands_active >= 1:
             predicted = "vortex_mix"
-            conf = 0.75
-        elif (l_height > 0.2 or r_height > 0.2) and hand_dist < 0.25:
-            # Hands together up high -> Pipetting
+            conf = min(0.95, 0.70 + (motion_energy * 5.0))
+
+        # 2. Dual Hands Close in Center Workzone -> Pipetting Reagent
+        elif hands_active == 2 and hand_dist < 0.38 and max_elev > -0.20:
             predicted = "pipette_reagent"
-            conf = 0.70
-        elif (l_height > 0.1 or r_height > 0.1) and hand_dist >= 0.25:
-            # One hand reaching -> picking sample vial
+            conf = 0.85
+
+        # 3. Dual Hands Low near Surface -> Securing Safety Latch
+        elif hands_active == 2 and max_elev <= -0.15:
+            predicted = "secure_latch"
+            conf = 0.80
+
+        # 4. Single Hand Elevated / Holding Object -> Pick Sample Vial
+        elif hands_active == 1 and max_elev > -0.20:
             predicted = "pick_sample_vial"
-            conf = 0.65
-        elif r_height < -0.1 or l_height < -0.1:
-            # Hand low down -> Centrifuge insert / latch
+            conf = 0.88
+
+        # 5. Hand Placed Down into Chamber / Rotor -> Insert Centrifuge
+        elif hands_active >= 1 and max_elev <= -0.20:
             predicted = "insert_centrifuge"
-            conf = 0.60
+            conf = 0.82
+
+        # 6. Idle / Resting
         else:
             predicted = "idle"
-            conf = 0.60
+            conf = 0.90
 
         proba[predicted] = conf
-        # Normalize proba
         total_p = sum(proba.values())
         proba = {k: round(v / total_p, 3) for k, v in proba.items()}
 
-        return predicted, conf, proba
+        return predicted, round(conf, 3), proba
 
     def reset_buffer(self) -> None:
         """Clear temporal window."""

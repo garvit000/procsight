@@ -28,7 +28,7 @@ from logger import ExperimentLogger
 
 
 # ---------------------------------------------------------
-# Page Configuration & Custom Futuristic Space Styling
+# Page Configuration & Futuristic Space Styling
 # ---------------------------------------------------------
 st.set_page_config(
     page_title="ISRO BAS | Human Activity Recognition Monitor",
@@ -40,7 +40,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    /* Dark Aerospace Theme */
+    /* Dark Aerospace Mission Control Theme */
     .stApp {
         background-color: #0b0f19;
         color: #e2e8f0;
@@ -49,72 +49,122 @@ st.markdown(
     
     .mission-header {
         background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
-        border: 1px solid #415a77;
+        border: 1px solid #38bdf8;
         border-radius: 12px;
-        padding: 18px 24px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 20px rgba(0, 229, 255, 0.1);
+        padding: 16px 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 20px rgba(56, 189, 248, 0.15);
+    }
+
+    .telemetry-card {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 10px;
+    }
+
+    .telemetry-title {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+
+    .telemetry-value-active {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #38bdf8;
+    }
+
+    .telemetry-value-valid {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #10b981;
+    }
+
+    .telemetry-value-violation {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #ef4444;
     }
     
-    .metric-card {
-        background: rgba(20, 27, 45, 0.7);
-        border: 1px solid #2a3b5c;
-        border-radius: 10px;
-        padding: 15px;
-        text-align: center;
-        backdrop-filter: blur(8px);
+    .step-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        background: rgba(30, 41, 59, 0.6);
+        border-radius: 8px;
+        border-left: 4px solid #475569;
     }
-    
-    .step-badge-valid {
+
+    .step-item-active {
+        border-left: 4px solid #f59e0b;
+        background: rgba(245, 158, 11, 0.12);
+    }
+
+    .step-item-completed {
+        border-left: 4px solid #10b981;
+        background: rgba(16, 185, 129, 0.12);
+    }
+
+    .step-item-skipped {
+        border-left: 4px solid #ef4444;
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+    .badge-completed {
         background-color: #059669;
         color: white;
-        padding: 4px 10px;
-        border-radius: 6px;
+        padding: 3px 8px;
+        border-radius: 5px;
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: 0.75rem;
     }
-    
-    .step-badge-active {
+
+    .badge-active {
         background-color: #d97706;
         color: white;
-        padding: 4px 10px;
-        border-radius: 6px;
+        padding: 3px 8px;
+        border-radius: 5px;
         font-weight: 600;
-        font-size: 0.85rem;
-        animation: pulse 1.5s infinite;
+        font-size: 0.75rem;
     }
-    
-    .step-badge-skipped {
+
+    .badge-skipped {
         background-color: #dc2626;
         color: white;
-        padding: 4px 10px;
-        border-radius: 6px;
+        padding: 3px 8px;
+        border-radius: 5px;
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: 0.75rem;
     }
-    
-    .step-badge-pending {
+
+    .badge-pending {
         background-color: #334155;
         color: #94a3b8;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.85rem;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 0.75rem;
     }
-    
+
     .alert-box {
         background: rgba(220, 38, 38, 0.15);
         border-left: 4px solid #ef4444;
-        padding: 12px;
+        padding: 10px 12px;
         border-radius: 6px;
-        margin: 10px 0;
+        margin-bottom: 8px;
     }
     
     .success-box {
         background: rgba(16, 185, 129, 0.15);
         border-left: 4px solid #10b981;
-        padding: 12px;
+        padding: 10px 12px;
         border-radius: 6px;
-        margin: 10px 0;
+        margin-bottom: 8px;
     }
     </style>
     """,
@@ -123,18 +173,27 @@ st.markdown(
 
 
 # ---------------------------------------------------------
-# Sidebar Controls & System Status
+# Sidebar Controls
 # ---------------------------------------------------------
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Indian_Space_Research_Organisation_Logo.svg/300px-Indian_Space_Research_Organisation_Logo.svg.png", width=90)
-    st.title("ISRO BAS Mission Control")
-    st.caption("Bio-Astronautics On-board Activity Assistant")
+    st.markdown(
+        """
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span style="font-size: 2.2rem;">🚀</span>
+            <div>
+                <h3 style="margin: 0; color: #38bdf8;">ISRO BAS</h3>
+                <small style="color: #94a3b8;">Bio-Astronautics Assistant</small>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.markdown("---")
 
     st.subheader("⚙️ System Configuration")
     video_source_type = st.radio(
         "Video Input Source:",
-        ("Webcam (Default)", "Synthetic Video Simulation", "Upload Video File"),
+        ("Webcam (Default)", "Synthetic Simulation", "Upload Video File"),
         index=0,
     )
 
@@ -145,12 +204,19 @@ with st.sidebar:
     elif video_source_type == "Upload Video File":
         uploaded_file = st.file_uploader("Upload Experiment Clip (.mp4)", type=["mp4", "avi", "mov"])
 
+    inference_mode = st.selectbox(
+        "Inference Engine:",
+        ("Adaptive Kinematics (Instant Real-Time)", "Hybrid (ML + Heuristic)", "Pure ML Random Forest"),
+        index=0,
+    )
+
+    dwell_frames = st.slider("Debounce / Dwell Frames", min_value=3, max_value=15, value=6, help="Consecutive frames required to lock step transition")
+
     voice_enabled = st.toggle("Enable Voice Alerts (pyttsx3)", value=True)
     record_session_video = st.checkbox("Save Local MP4 Recording", value=False)
 
     st.markdown("---")
-    st.subheader("📋 Active Protocol")
-    st.info("Biological Sample Handling Sequence (5 Steps)")
+    st.info("Protocol: Biological Sample Handling Sequence (5 Steps)")
 
 
 # ---------------------------------------------------------
@@ -163,12 +229,12 @@ st.markdown(
             <div>
                 <h2 style="margin: 0; color: #38bdf8;">🛰️ Human Activity Recognition & Sequence Validator</h2>
                 <p style="margin: 4px 0 0 0; color: #94a3b8;">
-                    ISRO Smart India Hackathon Prototype • Offline Edge Inference System
+                    ISRO Smart India Hackathon Prototype • Edge-Compute Protocol Guidance
                 </p>
             </div>
             <div>
                 <span style="background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.85rem;">
-                    ● SYSTEM STANDALONE
+                    ● OFFLINE ASSISTANT ACTIVE
                 </span>
             </div>
         </div>
@@ -184,11 +250,53 @@ tab_live, tab_logs, tab_training = st.tabs([
 ])
 
 
+def render_checklist_html(val_obj):
+    items = val_obj.get_progress_checklist()
+    html = '<div style="margin-top: 8px;">'
+    for it in items:
+        status = it["status"]
+        if status == "COMPLETED":
+            badge = '<span class="badge-completed">✓ DONE</span>'
+            cls = "step-item step-item-completed"
+        elif status == "ACTIVE":
+            badge = '<span class="badge-active">● ACTIVE</span>'
+            cls = "step-item step-item-active"
+        elif status == "SKIPPED":
+            badge = '<span class="badge-skipped">⚠ SKIPPED</span>'
+            cls = "step-item step-item-skipped"
+        else:
+            badge = '<span class="badge-pending">○ PENDING</span>'
+            cls = "step-item"
+
+        html += f'<div class="{cls}"><span><strong>{it["order"]}.</strong> {it["name"]}</span>{badge}</div>'
+    html += '</div>'
+    return html
+
+
+def render_telemetry_cards(val_res):
+    curr_cls = "telemetry-value-valid" if val_res.status == "VALID" else ("telemetry-value-violation" if val_res.is_violation else "telemetry-value-active")
+    html = f"""
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div class="telemetry-card">
+            <div class="telemetry-title">Current Detected Step</div>
+            <div class="{curr_cls}">{val_res.current_step_name}</div>
+            <small style="color: #94a3b8;">Conf: {int(val_res.confidence * 100)}% | State: {val_res.status}</small>
+        </div>
+        <div class="telemetry-card">
+            <div class="telemetry-title">Next Expected Step</div>
+            <div class="telemetry-value-active">{val_res.expected_step_name}</div>
+            <small style="color: #94a3b8;">Progression: {val_res.progress_percent:.0f}%</small>
+        </div>
+    </div>
+    """
+    return html
+
+
 # ---------------------------------------------------------
 # TAB 1: Live Experiment Monitor
 # ---------------------------------------------------------
 with tab_live:
-    col_video, col_telemetry = st.columns([1.6, 1.0])
+    col_video, col_telemetry = st.columns([1.5, 1.0])
 
     with col_video:
         st.subheader("📹 Live Video Stream & HUD Overlay")
@@ -196,15 +304,13 @@ with tab_live:
         alert_placeholder = st.empty()
 
         col_b1, col_b2, col_b3 = st.columns(3)
-        start_button = col_b1.button("▶️ Start Live Stream", use_container_width=True, type="primary")
-        stop_button = col_b2.button("⏹️ Stop Stream", use_container_width=True)
-        reset_button = col_b3.button("🔄 Reset Protocol", use_container_width=True)
+        start_button = col_b1.button("▶️ Start Live Stream", width="stretch", type="primary")
+        stop_button = col_b2.button("⏹️ Stop Stream", width="stretch")
+        reset_button = col_b3.button("🔄 Reset Protocol", width="stretch")
 
     with col_telemetry:
         st.subheader("📡 Real-time Protocol Telemetry")
-        metric_col1, metric_col2 = st.columns(2)
-        curr_step_metric = metric_col1.empty()
-        next_step_metric = metric_col2.empty()
+        telemetry_placeholder = st.empty()
 
         st.markdown("#### 🎯 Sequence Progression")
         progress_bar_placeholder = st.empty()
@@ -213,9 +319,9 @@ with tab_live:
         st.markdown("#### 📢 Alert Dispatch Log")
         alerts_history_placeholder = st.empty()
 
-    # Manual Sequence Simulation Controls (Great for Demos & Testing without camera props)
+    # Fast Sequence Simulation Controls (Great for interactive presentation testing)
     with st.expander("🧪 Fast Sequence Simulation / Demo Controls (Click to Test State Machine)"):
-        st.caption("Test how the sequence validator and offline voice alerts respond to various step sequences:")
+        st.caption("Click buttons to test how the sequence validator and offline voice alerts respond:")
         sc1, sc2, sc3, sc4, sc5 = st.columns(5)
         sim_step1 = sc1.button("1️⃣ Pick Vial")
         sim_step2 = sc2.button("2️⃣ Pipette")
@@ -224,15 +330,19 @@ with tab_live:
         sim_step5 = sc5.button("5️⃣ Secure Latch")
 
         sc_skip1, sc_skip2 = st.columns(2)
-        test_skip = sc_skip1.button("⚠️ Test Skip (Jump to Centrifuge)", use_container_width=True)
-        test_oood = sc_skip2.button("⚠️ Test Out-of-Order Execution", use_container_width=True)
+        test_skip = sc_skip1.button("⚠️ Test Skip (Jump to Centrifuge)", width="stretch")
+        test_oood = sc_skip2.button("⚠️ Test Out-of-Order Execution", width="stretch")
 
-    # Manage Session State
+    # Initialize Session Objects
     if "validator" not in st.session_state or reset_button:
         st.session_state.validator = SequenceValidator()
+        st.session_state.validator.dwell_threshold = dwell_frames
         st.session_state.logger = ExperimentLogger(experiment_name="ISRO BAS Live Session")
         st.session_state.alerts = VoiceAlertSystem(enabled=voice_enabled)
         st.session_state.alerts_list = []
+
+    st.session_state.validator.dwell_threshold = dwell_frames
+    st.session_state.alerts.set_enabled(voice_enabled)
 
     # Handle Simulation Clicks
     simulated_trigger = None
@@ -253,8 +363,10 @@ with tab_live:
 
     if simulated_trigger:
         step_id, conf = simulated_trigger
-        val_res = st.session_state.validator.update(step_id, conf, frame_idx=100)
-        if val_res.is_step_transition and val_res.alert_prompt:
+        for _ in range(dwell_frames):
+            val_res = st.session_state.validator.update(step_id, conf, frame_idx=100)
+
+        if val_res.alert_prompt:
             st.session_state.alerts.speak(val_res.alert_prompt)
             st.session_state.alerts_list.append({
                 "time": datetime.now().strftime("%H:%M:%S"),
@@ -272,54 +384,30 @@ with tab_live:
                 message=val_res.message,
             )
 
-    # Render Telemetry Widgets
+    # Initial Telemetry Render
     val_snapshot = st.session_state.validator
     exp_step = val_snapshot.get_expected_step()
     exp_name = exp_step["name"] if exp_step else "Sequence Completed"
     curr_name = val_snapshot.step_map.get(val_snapshot.current_confirmed_step, {}).get("name", "Resting / Idle")
 
-    curr_step_metric.metric("Current Activity", curr_name)
-    next_step_metric.metric("Next Expected Step", exp_name)
+    initial_val_res = type('obj', (object,), {
+        'current_step_name': curr_name,
+        'expected_step_name': exp_name,
+        'confidence': 1.0,
+        'status': 'IDLE' if val_snapshot.current_confirmed_step == 'idle' else 'ACTIVE',
+        'is_violation': False,
+        'progress_percent': (len(val_snapshot.completed_steps) / max(1, len(val_snapshot.ordered_protocol_steps))) * 100
+    })()
 
-    # Progress bar
-    total_p_steps = len(val_snapshot.ordered_protocol_steps)
-    progress_val = (len(val_snapshot.completed_steps) / total_p_steps) if total_p_steps > 0 else 1.0
-    progress_bar_placeholder.progress(progress_val, text=f"Protocol Completion: {int(progress_val * 100)}%")
+    telemetry_placeholder.markdown(render_telemetry_cards(initial_val_res), unsafe_allow_html=True)
+    progress_bar_placeholder.progress(initial_val_res.progress_percent / 100.0, text=f"Protocol Completion: {int(initial_val_res.progress_percent)}%")
+    checklist_placeholder.markdown(render_checklist_html(val_snapshot), unsafe_allow_html=True)
 
-    # Checklist
-    checklist_items = val_snapshot.get_progress_checklist()
-    checklist_html = '<div style="margin-top: 10px;">'
-    for item in checklist_items:
-        status = item["status"]
-        if status == "COMPLETED":
-            badge = '<span class="step-badge-valid">✓ COMPLETED</span>'
-        elif status == "ACTIVE":
-            badge = '<span class="step-badge-active">● ACTIVE</span>'
-        elif status == "SKIPPED":
-            badge = '<span class="step-badge-skipped">⚠ SKIPPED</span>'
-        else:
-            badge = '<span class="step-badge-pending">○ PENDING</span>'
-
-        checklist_html += f"""
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 6px; background: rgba(30, 41, 59, 0.5); border-radius: 6px;">
-            <span><strong>{item['order']}.</strong> {item['name']}</span>
-            {badge}
-        </div>
-        """
-    checklist_html += "</div>"
-    checklist_placeholder.markdown(checklist_html, unsafe_allow_html=True)
-
-    # Alert log in sidebar
     if st.session_state.alerts_list:
         recent_alert_html = ""
         for a in reversed(st.session_state.alerts_list[-4:]):
             box_cls = "alert-box" if a["status"] in ("SKIPPED", "OUT_OF_ORDER") else "success-box"
-            recent_alert_html += f"""
-            <div class="{box_cls}">
-                <small style="color: #94a3b8;">[{a['time']}] {a['status']}</small><br/>
-                <strong>{a['text']}</strong>
-            </div>
-            """
+            recent_alert_html += f'<div class="{box_cls}"><small style="color: #94a3b8;">[{a["time"]}] {a["status"]}</small><br/><strong>{a["text"]}</strong></div>'
         alerts_history_placeholder.markdown(recent_alert_html, unsafe_allow_html=True)
     else:
         alerts_history_placeholder.caption("No alerts triggered in this session yet.")
@@ -330,7 +418,6 @@ with tab_live:
         if video_source_type == "Webcam (Default)":
             src = cam_index
         elif video_source_type == "Upload Video File" and uploaded_file is not None:
-            # Save uploaded temp file
             temp_path = os.path.join("logs", "temp_uploaded.mp4")
             with open(temp_path, "wb") as f:
                 f.write(uploaded_file.read())
@@ -340,7 +427,9 @@ with tab_live:
         extractor = LandmarkExtractor()
         classifier = StepClassifier()
 
-        st.info("Live stream active. Press 'Stop Stream' to halt.")
+        force_heuristic = (inference_mode == "Adaptive Kinematics (Instant Real-Time)")
+
+        st.info("Live stream active. Move hands to test recognition, or click 'Stop Stream'.")
 
         frame_counter = 0
         while not stop_button:
@@ -350,14 +439,17 @@ with tab_live:
 
             frame_counter += 1
 
-            # Process Perception & Classifier
+            # 1. Perception & Keypoint Extraction
             res = extractor.process_frame(frame)
-            classifier.add_frame(res.feature_vector)
-            pred_step, conf, proba = classifier.predict(res.summary)
 
-            # Update Validator
+            # 2. Step Classification
+            classifier.add_frame(res.feature_vector)
+            pred_step, conf, proba = classifier.predict(res.summary, force_heuristic=force_heuristic)
+
+            # 3. Sequence Validation
             val_res = st.session_state.validator.update(pred_step, conf, frame_idx=frame_counter)
 
+            # 4. Voice Alerts & Event Logging
             if val_res.is_step_transition and val_res.alert_prompt:
                 st.session_state.alerts.speak(val_res.alert_prompt)
                 st.session_state.alerts_list.append({
@@ -376,10 +468,22 @@ with tab_live:
                     message=val_res.message,
                 )
 
-            # Render HUD
+            # 5. Live UI Telemetry Updates (Every Frame)
+            telemetry_placeholder.markdown(render_telemetry_cards(val_res), unsafe_allow_html=True)
+            progress_bar_placeholder.progress(val_res.progress_percent / 100.0, text=f"Protocol Completion: {int(val_res.progress_percent)}%")
+            checklist_placeholder.markdown(render_checklist_html(st.session_state.validator), unsafe_allow_html=True)
+
+            if st.session_state.alerts_list:
+                recent_alert_html = ""
+                for a in reversed(st.session_state.alerts_list[-4:]):
+                    box_cls = "alert-box" if a["status"] in ("SKIPPED", "OUT_OF_ORDER") else "success-box"
+                    recent_alert_html += f'<div class="{box_cls}"><small style="color: #94a3b8;">[{a["time"]}] {a["status"]}</small><br/><strong>{a["text"]}</strong></div>'
+                alerts_history_placeholder.markdown(recent_alert_html, unsafe_allow_html=True)
+
+            # 6. Render HUD Video Frame
             display = extractor.draw_hud_overlay(frame.copy(), res)
             frame_rgb = cv2.cvtColor(display, cv2.COLOR_BGR2RGB)
-            frame_placeholder.image(frame_rgb, channels="RGB", use_container_width=True)
+            frame_placeholder.image(frame_rgb, channels="RGB", width="stretch")
 
             if val_res.is_violation:
                 alert_placeholder.error(f"🚨 {val_res.alert_prompt}")
@@ -423,7 +527,7 @@ with tab_logs:
                 df_events = pd.DataFrame(events)
                 cols_to_show = ["event_id", "elapsed_seconds", "step_name", "status", "confidence", "message"]
                 valid_cols = [c for c in cols_to_show if c in df_events.columns]
-                st.dataframe(df_events[valid_cols], use_container_width=True)
+                st.dataframe(df_events[valid_cols], width="stretch")
 
                 col_dl1, col_dl2 = st.columns(2)
                 json_str = json.dumps(log_data, indent=2)
@@ -464,13 +568,13 @@ with tab_training:
                 clips = glob.glob(os.path.join(data_dir, sd, "*.mp4"))
                 clip_stats.append({"Step Name": sd, "Clip Count": len(clips)})
             df_clips = pd.DataFrame(clip_stats)
-            st.dataframe(df_clips, use_container_width=True)
+            st.dataframe(df_clips, width="stretch")
 
     with col_ds2:
         st.markdown("#### ⚡ Train Lightweight Classifier")
         st.caption("Trains a Random Forest classifier directly on sliding-window MediaPipe landmark features.")
 
-        if st.button("🚀 Train Model Now", type="primary", use_container_width=True):
+        if st.button("🚀 Train Model Now", type="primary", width="stretch"):
             with st.spinner("Extracting landmarks and training classifier..."):
                 from train import train_model
                 success = train_model(data_dir="data", model_output="models/step_classifier.pkl")
