@@ -179,32 +179,32 @@ class StepClassifier:
 
         proba = {c: 0.02 for c in self.classes}
 
-        # 1. Vigorous Shaking / Agitation -> Vortex Mixing
-        if (motion_energy > 0.035 or motion_var > 0.025) and hands_active >= 1:
+        # 1. Vigorous Shaking -> Vortex Mixing
+        if (motion_energy > 0.070 or motion_var > 0.050) and hands_active >= 1:
             predicted = "vortex_mix"
-            conf = min(0.95, 0.70 + (motion_energy * 5.0))
+            conf = min(0.95, 0.75 + (motion_energy * 3.0))
 
-        # 2. Dual Hands Close in Center Workzone -> Pipetting Reagent
-        elif hands_active == 2 and hand_dist < 0.38 and max_elev > -0.20:
+        # 2. Dual Hands Elevated in Mid/Upper Chest -> Pipette Reagent
+        elif hands_active == 2 and l_height > -0.12 and r_height > -0.12:
             predicted = "pipette_reagent"
-            conf = 0.85
+            conf = 0.88
 
-        # 3. Dual Hands Low near Surface -> Securing Safety Latch
-        elif hands_active == 2 and max_elev <= -0.15:
+        # 3. Dual Hands Placed Down Low near Desk -> Securing Safety Latch
+        elif hands_active == 2 and max_elev <= -0.08:
             predicted = "secure_latch"
-            conf = 0.80
+            conf = 0.88
 
-        # 4. Single Hand Elevated / Holding Object -> Pick Sample Vial
-        elif hands_active == 1 and max_elev > -0.20:
+        # 4. Single Hand Elevated Up (Holding Bottle/Vial) -> Pick Sample Vial
+        elif hands_active == 1 and max_elev > -0.08:
             predicted = "pick_sample_vial"
             conf = 0.88
 
-        # 5. Hand Placed Down into Chamber / Rotor -> Insert Centrifuge
-        elif hands_active >= 1 and max_elev <= -0.20:
+        # 5. Single Hand Placed Down Low (Inserting tube in rotor) -> Insert Centrifuge
+        elif hands_active == 1 and max_elev <= -0.08:
             predicted = "insert_centrifuge"
-            conf = 0.82
+            conf = 0.88
 
-        # 6. Idle / Resting
+        # 6. Default / Resting
         else:
             predicted = "idle"
             conf = 0.90

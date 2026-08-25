@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "session_id": "session_20260825_104039",
+    "experiment_name": "Unit Test Session",
+    "start_time": "2026-08-25T10:40:39.100703",
+    "end_time": "2026-08-25T10:40:39.104602",
+    "duration_seconds": 0.0,
+    "total_events": 3,
+    "valid_steps_completed": 1,
+    "sequence_violations": 1,
+    "compliance_rate_percent": 50.0,
+    "status": "COMPLETED_WITH_WARNINGS"
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "timestamp": "2026-08-25T10:40:39.101629",
+      "elapsed_seconds": 0.0,
+      "frame_index": 0,
+      "event_type": "STEP_CONFIRMED",
+      "step_id": "pick_sample_vial",
+      "step_name": "Pick Sample Vial",
+      "expected_step_id": "pick_sample_vial",
+      "expected_step_name": "Pick Sample Vial",
+      "confidence": 0.95,
+      "status": "VALID",
+      "message": "Valid step",
+      "metadata": {}
+    },
+    {
+      "event_id": 2,
+      "timestamp": "2026-08-25T10:40:39.102605",
+      "elapsed_seconds": 0.0,
+      "frame_index": 0,
+      "event_type": "VIOLATION",
+      "step_id": "insert_centrifuge",
+      "step_name": "Insert Centrifuge",
+      "expected_step_id": "pipette_reagent",
+      "expected_step_name": "Pipette Reagent",
+      "confidence": 0.88,
+      "status": "SKIPPED",
+      "message": "Skipped pipette reagent",
+      "metadata": {}
+    },
+    {
+      "event_id": 3,
+      "timestamp": "2026-08-25T10:40:39.103602",
+      "elapsed_seconds": 0.0,
+      "frame_index": 0,
+      "event_type": "SESSION_END",
+      "step_id": "none",
+      "step_name": "Session Completed",
+      "expected_step_id": null,
+      "expected_step_name": null,
+      "confidence": 1.0,
+      "status": "INFO",
+      "message": "Experiment session closed.",
+      "metadata": {}
+    }
+  ]
+}
